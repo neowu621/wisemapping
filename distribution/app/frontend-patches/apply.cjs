@@ -247,3 +247,54 @@ edit('packages/webapp/src/classes/app-i18n/dates.ts', [
   ["dayjs(value).locale(locale)", "dayjs(value).locale(locale === 'zh' || locale === 'zh-CN' ? 'zh-tw' : locale)"],
 ]);
 console.log('apply: template gallery, light default and glass look added');
+
+// Upload a picture for a topic: stored as its gallery image "upload:<w>x<h>:<data URL>".
+const pickerDir = 'packages/editor/src/components/action-widget/pane/topic-image-picker';
+fs.copyFileSync(path.join(dir, 'image-upload-tab.tsx'), path.join(root, pickerDir, 'upload-tab.tsx'));
+edit(`${pickerDir}/index.tsx`, [
+  ["import TopicImageTab from './image-icon-tab';", "import TopicImageTab from './image-icon-tab';\nimport ImageUploadTab from './upload-tab';\nimport CloudUploadIcon from '@mui/icons-material/CloudUpload';"],
+  [`          <Tab
+            icon={<SentimentSatisfiedAltIcon />}`, `          <Tab icon={<CloudUploadIcon />} label="上傳圖片" iconPosition="start" />
+          <Tab
+            icon={<SentimentSatisfiedAltIcon />}`],
+  ["        {tabValue === 1 && (\n          <PickerEmojiArea>", `        {tabValue === 1 && (
+          <PickerScrollArea>
+            <ImageUploadTab iconModel={iconsGalleryModel} emojiModel={emojiModel} />
+          </PickerScrollArea>
+        )}
+        {tabValue === 2 && (
+          <PickerEmojiArea>`],
+]);
+const svgFeature = 'packages/mindplot/src/components/ImageSVGFeature.ts';
+edit(svgFeature, [
+  ["class ImageSVGFeature {", `// Pictures uploaded by the user: "upload:<width>x<height>:<data URL>".
+const UPLOADED_SIZES = new WeakMap<object, SizeType>();
+const parseUpload = (name: string): { size: SizeType; href: string } | undefined => {
+  const match = /^upload:(\\d+)x(\\d+):(data:image\\/.+)$/s.exec(name);
+  return match ? { size: { width: Number(match[1]), height: Number(match[2]) }, href: match[3] as string } : undefined;
+};
+
+class ImageSVGFeature {`],
+  ["    return shape instanceof Text ? shape.measure() : { width: ICON_SIZE, height: ICON_SIZE };",
+    "    const uploaded = UPLOADED_SIZES.get(shape);\n    if (uploaded) return uploaded;\n    return shape instanceof Text ? shape.measure() : { width: ICON_SIZE, height: ICON_SIZE };"],
+  ["    // A Text element for a Material Icons glyph, an Image for a brand icon\n    const text = BRAND_ICON_PATHS[galleryIconName]",
+    "    // A Text element for a Material Icons glyph, an Image for a brand icon or an uploaded picture\n    const upload = parseUpload(galleryIconName);\n    const text = upload\n      ? this.createUploadedImage(upload.href, upload.size)\n      : BRAND_ICON_PATHS[galleryIconName]"],
+  ["  private createBrandIcon(): Image {", `  private createUploadedImage(href: string, size: SizeType): Image {
+    const image = new Image();
+    image.setSize(size.width, size.height);
+    image.setHref(href);
+    UPLOADED_SIZES.set(image, size);
+    return image;
+  }
+
+  private createBrandIcon(): Image {`],
+  ["    // Standard icon size\n    const svgHeight = ICON_SIZE;", "    // Standard icon size, or the uploaded picture's own\n    const svgHeight = ImageSVGFeature.iconSize(svgText).height;"],
+]);
+const tango = 'packages/mindplot/src/components/persistence/XMLSerializerTango.ts';
+edit(tango, [
+  ["      parentTopic.setAttribute('imageGallery', imageGalleryIconName.toLowerCase());",
+    "      parentTopic.setAttribute('imageGallery', imageGalleryIconName.startsWith('upload:') ? imageGalleryIconName : imageGalleryIconName.toLowerCase());"],
+  ["      topic.setImageGalleryIconName(imageGalleryIcon.toLowerCase());",
+    "      topic.setImageGalleryIconName(imageGalleryIcon.startsWith('upload:') ? imageGalleryIcon : imageGalleryIcon.toLowerCase());"],
+]);
+console.log('apply: topic picture upload added');

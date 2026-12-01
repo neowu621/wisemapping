@@ -35,6 +35,12 @@ for (const file of files) {
   fs.writeFileSync(file, JSON.stringify(convertValues(data), null, 2));
   console.log(`zh-hant: converted ${path.relative(root, file)}`);
 }
+// The editor core's own messages (default topic text, keyboard hints, errors).
+const coreZh = path.join(root, 'packages/mindplot/src/components/lang/zh.ts');
+if (fs.existsSync(coreZh)) {
+  fs.writeFileSync(coreZh, convert(fs.readFileSync(coreZh, 'utf8')));
+  console.log('zh-hant: converted packages/mindplot/src/components/lang/zh.ts');
+}
 if (files.length === 0) {
   console.error('zh-hant: no zh.json files found');
   process.exit(1);
