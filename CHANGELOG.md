@@ -21,6 +21,8 @@ All notable changes to the Wisemapping Frontend project are documented in this f
 - **Login Migration to User ID**: Refactored login session handling to reference internal user IDs rather than email addresses
 
 #### Features
+- **Restrict self-registration to email domains**: new `app.registration.allowed-email-domains` option (env `APP_REGISTRATION_ALLOWED_EMAIL_DOMAINS`) takes a comma separated list of domains; sign-ups from other domains are rejected with `EMAIL_DOMAIN_NOT_ALLOWED`. Empty (default) keeps registration open to every domain.
+- **Traditional Chinese**: `messages_zh` (emails and API errors) is now Traditional Chinese, and the combined Docker image converts the frontend `zh` translations to Traditional Chinese (Taiwan) and uses it as the default UI language.
 - **Robust Reset Password**: Replaced the previous reset-password flow with a secure link-based mechanism — a time-limited signed token is emailed to the user; clicking the link opens a dedicated reset form, eliminating the possibility of replay or enumeration attacks
 - **Arabic Language Support**: Added Arabic (`ar`) to the supported server-side message bundles, enabling fully localized error messages and email templates for Arabic-speaking users
 - **MariaDB Native Support**: Added first-class MariaDB support with the native JDBC driver and dialect, dedicated `schema-mariadb.sql` / `data-mariadb.sql` seed files, and a ready-to-run `distribution/app-mariadb/` Docker Compose overlay

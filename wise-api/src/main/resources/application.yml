@@ -334,6 +334,9 @@ app:
     enabled: true
     # Require email confirmation for DATABASE users (OAuth users are auto-activated)
     email-confirmation-enabled: true
+    # Comma separated list of email domains allowed to self-register (e.g. "example.com,example.org").
+    # Empty (default) allows every domain. Env var: APP_REGISTRATION_ALLOWED_EMAIL_DOMAINS
+    allowed-email-domains: ""
     # Google reCAPTCHA v2 configuration (disabled by default)
     # To enable: set enabled to true and provide your reCAPTCHA keys from https://www.google.com/recaptcha/admin
     captcha:

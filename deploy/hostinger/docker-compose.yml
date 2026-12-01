@@ -45,6 +45,19 @@ services:
       APP_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       APP_OAUTH_TOKEN_SECRET: ${OAUTH_TOKEN_SECRET:?OAUTH_TOKEN_SECRET is required}
       APP_ADMIN_USER: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      # 只允許這些網域註冊（逗號分隔；空白 = 不限制）
+      APP_REGISTRATION_ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      # 寄信（Hostinger 信箱 service@ai1658.org，SMTPS 465；與 nbpmdp 同一組設定）
+      APP_MAIL_ENABLED: "true"
+      APP_MAIL_SENDER_EMAIL: ${SMTP_FROM:-service@ai1658.org}
+      APP_MAIL_SUPPORT_EMAIL: ${SMTP_USER}
+      SPRING_MAIL_HOST: ${SMTP_HOST:-smtp.hostinger.com}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-465}
+      SPRING_MAIL_USERNAME: ${SMTP_USER}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASS}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
     depends_on:
       db:
         condition: service_healthy

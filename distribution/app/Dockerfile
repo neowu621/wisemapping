@@ -48,6 +48,15 @@ RUN git clone --depth 1 --branch ${FRONTEND_BRANCH} https://github.com/wisemappi
 WORKDIR /build/wisemapping-frontend/packages/webapp
 RUN sed -i 's|"url": "http://localhost:3000/api/restful/app/config"|"url": "/api/restful/app/config"|' config.prod.json
 
+# Traditional Chinese: convert the "zh" translations from Simplified to Traditional (Taiwan)
+COPY distribution/app/zh-hant.cjs /build/zh-hant.cjs
+RUN npm install --prefix /build/opencc opencc-js@1.0.5 && \
+    NODE_PATH=/build/opencc/node_modules node /build/zh-hant.cjs /build/wisemapping-frontend && \
+    sed -i "s|new Locale('zh', '中文 (简体)')|new Locale('zh', '中文 (繁體)')|" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    sed -i "s#let localeCode = (navigator.languages \&\& navigator.languages\[0\]) || navigator.language;#let localeCode = 'zh'; // default UI language: Traditional Chinese#" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "let localeCode = 'zh';" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "中文 (繁體)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts
+
 # Build the frontend (will use patched config.prod.json)
 WORKDIR /build/wisemapping-frontend
 ENV COREPACK_ENABLE_STRICT=0
