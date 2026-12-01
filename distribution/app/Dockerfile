@@ -55,7 +55,9 @@ RUN npm install --prefix /build/opencc opencc-js@1.0.5 && \
     sed -i "s|new Locale('zh', '中文 (简体)')|new Locale('zh', '中文 (繁體)')|" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
     sed -i "s#let localeCode = (navigator.languages \&\& navigator.languages\[0\]) || navigator.language;#let localeCode = 'zh'; // default UI language: Traditional Chinese#" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
     grep -q "let localeCode = 'zh';" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
-    grep -q "中文 (繁體)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts
+    grep -q "中文 (繁體)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    sed -i "s|new Locale('zh-CN', '中文 (普通话)')|new Locale('zh-CN', '中文 (台灣)')|" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "中文 (台灣)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts
 
 # Light-green / teal theme and custom logo (node-tree icon)
 COPY distribution/app/theme-green.cjs /build/theme-green.cjs
@@ -72,7 +74,14 @@ RUN node /build/rebrand.cjs /build/wisemapping-frontend Wmind && \
     cp $B/logo-icon.svg       $W/public/logo.svg && \
     cp $B/logo.png            $W/public/logo.png && \
     cp $B/favicon.ico         $W/public/favicon.ico && \
-    cp $B/favicon.png         $W/public/favicon.png
+    cp $B/favicon.png         $W/public/favicon.png && \
+    E=/build/wisemapping-frontend/packages/editor/images && \
+    cp $B/logo-text-dark.svg  $E/logo-text-black.svg && \
+    cp $B/logo-text-light.svg $E/logo-text-orange.svg
+
+# Extra features patched into the upstream frontend (Markdown import)
+COPY distribution/app/frontend-patches /build/frontend-patches
+RUN node /build/frontend-patches/apply.cjs /build/wisemapping-frontend /build/frontend-patches
 
 # Build the frontend (will use patched config.prod.json)
 WORKDIR /build/wisemapping-frontend

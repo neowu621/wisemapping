@@ -1,5 +1,6 @@
 // Converts the frontend's Simplified Chinese ("zh") translations to Traditional Chinese (Taiwan)
 // at image build time, so browsers set to zh-TW / zh-HK see a Traditional UI.
+// zh-CN.json is converted too, so accounts saved with the zh-CN locale also get Traditional text.
 // Usage: node zh-hant.cjs <frontend-root>
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +14,7 @@ const walk = (dir, out) => {
     if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
-    else if (entry.name === 'zh.json' && /(^|\/)(lang|compiled-lang)$/.test(path.dirname(full))) out.push(full);
+    else if ((entry.name === 'zh.json' || entry.name === 'zh-CN.json') && /(^|\/)(lang|compiled-lang)$/.test(path.dirname(full))) out.push(full);
   }
   return out;
 };
