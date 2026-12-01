@@ -196,6 +196,17 @@ edit(`${drawerNav}/styled.ts`, [
   ["export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.text.secondary,",
     "export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.75)' : 'rgba(18,52,59,0.78)',"],
 ]);
+// Version shown at the bottom of the sidebar, e.g. "Wmind v1.0.42 · 6e6fba7 · 2026-12-01".
+const version = process.env.WMIND_VERSION || 'dev';
+const commit = (process.env.WMIND_COMMIT || 'local').slice(0, 7);
+const built = new Date().toISOString().slice(0, 10);
+fs.writeFileSync(path.join(root, 'packages/webapp/src/wmind-version.ts'),
+  `export const WMIND_VERSION = ${JSON.stringify(`Wmind v${version} · ${commit} · ${built}`)};\n`);
+edit(`${drawerNav}/index.tsx`, [
+  ["import StyleListItem from './filter-list-item';", "import StyleListItem from './filter-list-item';\nimport { WMIND_VERSION } from '../../../wmind-version';"],
+  ["      </List>\n    </>", "      </List>\n      {drawerOpen && (\n        <Box sx={{ mt: 'auto', px: 2, py: 1.5, fontSize: '11px', letterSpacing: '0.3px', color: mode === 'dark' ? 'rgba(255,255,255,0.6)' : 'rgba(18,52,59,0.65)' }}>\n          {WMIND_VERSION}\n        </Box>\n      )}\n    </>"],
+]);
+
 // Relative dates ("3 分鐘前") in Traditional Chinese for both Chinese UI locales.
 edit('packages/webapp/src/classes/app-i18n/messages.ts', [
   ["() => import('dayjs/locale/zh'),", "() => import('dayjs/locale/zh-tw'),"],

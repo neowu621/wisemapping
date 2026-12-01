@@ -81,7 +81,9 @@ RUN node /build/rebrand.cjs /build/wisemapping-frontend Wmind && \
 
 # Extra features patched into the upstream frontend (Markdown import)
 COPY distribution/app/frontend-patches /build/frontend-patches
-RUN node /build/frontend-patches/apply.cjs /build/wisemapping-frontend /build/frontend-patches
+ARG WMIND_VERSION=dev
+ARG WMIND_COMMIT=local
+RUN WMIND_VERSION=$WMIND_VERSION WMIND_COMMIT=$WMIND_COMMIT node /build/frontend-patches/apply.cjs /build/wisemapping-frontend /build/frontend-patches
 
 # Build the frontend (will use patched config.prod.json)
 WORKDIR /build/wisemapping-frontend
