@@ -121,32 +121,13 @@ require('child_process').execFileSync(process.execPath, [
 const mapsPage = 'packages/webapp/src/components/maps-page/index.tsx';
 edit(mapsPage, [
   ["import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';",
-    "import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';\nimport DashboardCustomizeTwoTone from '@mui/icons-material/DashboardCustomizeTwoTone';\nimport TemplateGallery from './template-gallery';"],
+    "import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';\nimport TemplateGallery from './template-gallery';"],
   ["  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);",
     "  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);\n  const [galleryOpen, setGalleryOpen] = React.useState(false);"],
-  [`            <Tooltip
-              arrow={true}
-              title={intl.formatMessage({
-                id: 'maps.copilot-tooltip',`,
-    `            <Tooltip arrow={true} title="從 50 張範例與 10 種風格建立新的心智圖">
-              <ToolbarButton
-                color="primary"
-                size="medium"
-                variant="outlined"
-                type="button"
-                disableElevation={true}
-                startIcon={<DashboardCustomizeTwoTone />}
-                onClick={() => setGalleryOpen(true)}
-              >
-                <span className="message">範例庫</span>
-              </ToolbarButton>
-            </Tooltip>
-            <TemplateGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} />
-
-            <Tooltip
-              arrow={true}
-              title={intl.formatMessage({
-                id: 'maps.copilot-tooltip',`],
+  ["      onLabelDelete={setLabelToDelete}\n    />\n  );",
+    "      onLabelDelete={setLabelToDelete}\n      onTemplatesClick={() => {\n        setGalleryOpen(true);\n        if (mobileDrawerOpen) setMobileDrawerOpen(false);\n      }}\n    />\n  );"],
+  ["            <ActionDispatcher\n              action={activeDialog}",
+    "            <TemplateGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} />\n            <ActionDispatcher\n              action={activeDialog}"],
 ]);
 
 // Light mode by default (the OS dark setting no longer switches it; the toggle still does).
@@ -189,5 +170,28 @@ edit(muiTheme, [
               }
             : {},
           rounded: { borderRadius: 18 },`],
+]);
+const drawerNav = 'packages/webapp/src/components/maps-page/drawer-nav';
+edit(`${drawerNav}/index.tsx`, [
+  ["import StyleListItem from './filter-list-item';",
+    "import StyleListItem from './filter-list-item';\nimport ListItemIcon from '@mui/material/ListItemIcon';\nimport ListItemText from '@mui/material/ListItemText';\nimport DashboardCustomizeTwoTone from '@mui/icons-material/DashboardCustomizeTwoTone';\nimport { FilterItemRoot, FilterListItemButton } from './styled';"],
+  ["  onLabelDelete: (id: number) => void;\n}", "  onLabelDelete: (id: number) => void;\n  /** Opens the template gallery. */\n  onTemplatesClick?: () => void;\n}"],
+  ["  onLabelDelete,\n}: DrawerNavProps)", "  onLabelDelete,\n  onTemplatesClick,\n}: DrawerNavProps)"],
+  ["      <List component=\"nav\">\n", `      <List component="nav">
+        {onTemplatesClick && (
+          <FilterItemRoot>
+            <FilterListItemButton onClick={onTemplatesClick}>
+              <ListItemIcon>
+                <DashboardCustomizeTwoTone htmlColor={mode === 'dark' ? '#7fd1bf' : '#12343b'} />
+              </ListItemIcon>
+              <ListItemText primary="範例庫" />
+            </FilterListItemButton>
+          </FilterItemRoot>
+        )}
+`],
+]);
+edit(`${drawerNav}/styled.ts`, [
+  ["export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.text.secondary,",
+    "export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.75)' : 'rgba(18,52,59,0.78)',"],
 ]);
 console.log('apply: template gallery, light default and glass look added');

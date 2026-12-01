@@ -154,9 +154,32 @@ const Thumbnail = ({ tpl, theme }: { tpl: MapTemplate; theme: ThemeLook }): Reac
   );
 };
 
+type ChipItem = { id: string; name: string };
+const ChipRow = ({ label, items, value, onChange }: { label: string; items: ChipItem[]; value: string; onChange: (id: string) => void }): React.ReactElement => (
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+    <span style={{ color: C.mint, fontWeight: 700, width: 40 }}>{label}</span>
+    {items.map((t) => {
+      const active = value === t.id;
+      const look = THEMES.find((x) => x.id === t.id);
+      return (
+        <button
+          key={t.id || 'all'}
+          type="button"
+          onClick={() => onChange(t.id)}
+          style={{ cursor: 'pointer', border: `1px solid ${active ? C.mint : 'rgba(255,255,255,0.18)'}`, background: active ? C.mint : 'rgba(255,255,255,0.08)', boxShadow: active ? '0 6px 16px rgba(127,209,191,0.35)' : 'none', transition: 'all .2s ease', color: active ? C.ink : '#fff', borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+        >
+          {look && <span style={{ width: 10, height: 10, borderRadius: 5, background: look.main[0], border: `2px solid ${look.canvas}` }} />}
+          {t.name}
+        </button>
+      );
+    })}
+  </div>
+);
+
 const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void }): React.ReactElement => {
   const client = use(ClientContext);
   const [style, setStyle] = React.useState<string>('');
+  const [category, setCategory] = React.useState<string>('');
   const [busy, setBusy] = React.useState<string>();
   const [error, setError] = React.useState<string>();
 
@@ -181,39 +204,32 @@ const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void
 
   return (
     <Dialog open={open} onClose={onClose} fullScreen slotProps={{ paper: { style: { background: 'radial-gradient(1200px 600px at 10% -10%, #CDEFE5 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #FFF1D6 0%, transparent 55%), radial-gradient(1000px 700px at 50% 110%, #D6EEF0 0%, transparent 60%), #F1F7F4' } } }}>
-      <div style={{ ...GLASS_DARK, color: '#fff', margin: '16px 24px 0', borderRadius: 24, padding: '18px 28px', display: 'flex', alignItems: 'center', gap: 16, position: 'sticky', top: 16, zIndex: 2 }}>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 24, fontWeight: 800 }}>範例庫</div>
-          <div style={{ fontSize: 13, color: C.mint, marginTop: 2 }}>50 張範例 · 10 種風格 · 點一下即建立新的心智圖</div>
+      <div style={{ ...GLASS_DARK, color: '#fff', margin: '16px 24px 0', borderRadius: 24, padding: '18px 28px 16px', position: 'sticky', top: 16, zIndex: 2 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 24, fontWeight: 800 }}>範例庫</div>
+            <div style={{ fontSize: 13, color: C.mint, marginTop: 2 }}>50 張範例 · 10 種風格 · 點一下即建立新的心智圖</div>
+          </div>
+          <Tooltip title="關閉">
+            <IconButton onClick={onClose} style={{ color: '#fff' }} aria-label="關閉">
+              <CloseIcon />
+            </IconButton>
+          </Tooltip>
         </div>
-        <Tooltip title="關閉">
-          <IconButton onClick={onClose} style={{ color: '#fff' }} aria-label="關閉">
-            <CloseIcon />
-          </IconButton>
-        </Tooltip>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+          <ChipRow
+            label="分類"
+            items={[{ id: '', name: '全部' }, ...TEMPLATE_CATEGORIES.map((c) => ({ id: c.name, name: c.name }))]}
+            value={category}
+            onChange={setCategory}
+          />
+          <ChipRow label="風格" items={[{ id: '', name: '範例預設' }, ...THEMES]} value={style} onChange={setStyle} />
+        </div>
       </div>
       <style>{HOVER_CSS}</style>
-      <div style={{ padding: '20px 32px 0', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <span style={{ color: C.ink, fontWeight: 700, marginRight: 4 }}>風格</span>
-        {[{ id: '', name: '範例預設' }, ...THEMES].map((t) => {
-          const active = style === t.id;
-          const look = t.id ? themeById(t.id) : undefined;
-          return (
-            <button
-              key={t.id || 'default'}
-              type="button"
-              onClick={() => setStyle(t.id)}
-              style={{ cursor: 'pointer', border: `1px solid ${active ? C.teal : C.line}`, background: active ? C.teal : 'rgba(255,255,255,0.6)', backdropFilter: 'blur(16px) saturate(180%)', WebkitBackdropFilter: 'blur(16px) saturate(180%)', boxShadow: active ? '0 6px 16px rgba(42,157,138,0.35)' : '0 2px 8px rgba(18,52,59,0.06)', transition: 'all .2s ease', color: active ? '#fff' : C.ink, borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}
-            >
-              {look && <span style={{ width: 10, height: 10, borderRadius: 5, background: look.main[0], border: `2px solid ${look.canvas}` }} />}
-              {t.name}
-            </button>
-          );
-        })}
-      </div>
       {error && <div style={{ margin: '12px 32px 0', padding: 12, borderRadius: 12, background: '#FFF4E5', color: C.amber }}>{error}</div>}
       <div style={{ padding: '8px 32px 48px' }}>
-        {TEMPLATE_CATEGORIES.map((cat, ci) => (
+        {TEMPLATE_CATEGORIES.map((cat, ci) => (category && category !== cat.name ? null : (
           <section key={cat.name} style={{ ...GLASS, marginTop: 28, borderRadius: 28, padding: '22px 26px 26px' }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
               <span style={{ color: C.teal, fontWeight: 800, letterSpacing: 2, fontSize: 13 }}>SEC.{String(ci + 1).padStart(2, '0')}</span>
@@ -254,7 +270,7 @@ const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void
               })}
             </div>
           </section>
-        ))}
+        )))}
       </div>
     </Dialog>
   );
