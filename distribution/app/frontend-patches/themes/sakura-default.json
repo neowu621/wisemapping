@@ -1,0 +1,100 @@
+{
+  "CentralTopic": {
+    "msgKey": "CENTRAL_TOPIC",
+    "borderColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF",
+    "fontFamily": "Verdana",
+    "fontSize": 10,
+    "fontStyle": "normal",
+    "fontWeight": "bold",
+    "fontColor": "#B6355C",
+    "connectionStyle": "NEURON",
+    "connectionColor": "#B6355C",
+    "shapeType": "rounded rectangle",
+    "outerBackgroundColor": "#DA5D82",
+    "outerBorderColor": "#DA5D82"
+  },
+  "MainTopic": {
+    "msgKey": "MAIN_TOPIC",
+    "borderColor": [
+      "#B6355C",
+      "#A62F53",
+      "#8B2342",
+      "#A11E45",
+      "#B2214D",
+      "#C32554",
+      "#D0275A",
+      "#D74873",
+      "#DE688B",
+      "#E893AD"
+    ],
+    "connectionColor": [
+      "#B6355C",
+      "#A62F53",
+      "#8B2342",
+      "#A11E45",
+      "#B2214D",
+      "#C32554",
+      "#D0275A",
+      "#D74873",
+      "#DE688B",
+      "#E893AD"
+    ],
+    "backgroundColor": [
+      "#B6355C",
+      "#A62F53",
+      "#8B2342",
+      "#A11E45",
+      "#B2214D",
+      "#C32554",
+      "#D0275A",
+      "#D74873",
+      "#DE688B",
+      "#E893AD"
+    ],
+    "fontFamily": "Verdana",
+    "fontSize": 9,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#FFFFFF",
+    "connectionStyle": "NEURON",
+    "shapeType": "rounded rectangle",
+    "outerBackgroundColor": "#DA5D82",
+    "outerBorderColor": "#DA5D82"
+  },
+  "SubTopic": {
+    "msgKey": "SUB_TOPIC",
+    "borderColor": "#F9E7EC",
+    "backgroundColor": "#F9E7EC",
+    "fontFamily": "Verdana",
+    "fontSize": 8,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#8B2342",
+    "connectionStyle": "NEURON",
+    "connectionColor": "#B6355C",
+    "shapeType": "none",
+    "outerBackgroundColor": "#DA5D82",
+    "outerBorderColor": "#DA5D82"
+  },
+  "IsolatedTopic": {
+    "msgKey": "ISOLATED_TOPIC",
+    "borderColor": "#F1C5D2",
+    "backgroundColor": "#F9E7EC",
+    "fontFamily": "Verdana",
+    "fontSize": 8,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#8B2342",
+    "connectionStyle": "NEURON",
+    "connectionColor": "#B6355C",
+    "shapeType": "line",
+    "outerBackgroundColor": "#DA5D82",
+    "outerBorderColor": "#DA5D82"
+  },
+  "Canvas": {
+    "backgroundColor": "#FAE5EB",
+    "opacity": 1,
+    "showGrid": false
+  }
+}

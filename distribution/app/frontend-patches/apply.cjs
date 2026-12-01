@@ -48,3 +48,146 @@ for (const f of langFiles) {
   fs.writeFileSync(f, text);
 }
 console.log('apply: Markdown import added');
+
+// Three extra palette themes (Mint, Sakura, Ink), for ten themes in total.
+const NEW_THEMES = [
+  { id: 'mint', en: 'Mint', zh: '薄荷', enDesc: 'Fresh mint-green palette with light/dark variants. Calm and clear, matching the Wmind look.', zhDesc: '清新的薄荷綠配色，支援淺色與深色模式，沉穩清晰，與 Wmind 介面一致。' },
+  { id: 'sakura', en: 'Sakura', zh: '櫻花', enDesc: 'Soft cherry-blossom pink palette with light/dark variants. Gentle colors for notes and creative work.', zhDesc: '柔和的櫻花粉配色，支援淺色與深色模式，適合筆記與創意發想。' },
+  { id: 'ink', en: 'Ink', zh: '水墨', enDesc: 'Monochrome ink-wash palette with a serif font. Quiet and focused, great for reading notes and printing.', zhDesc: '黑白水墨配色搭配襯線字體，安靜專注，適合閱讀摘要與列印。' },
+];
+const themeDir = 'packages/mindplot/src/components/theme';
+for (const t of NEW_THEMES) {
+  for (const v of ['default', 'light', 'dark']) {
+    fs.copyFileSync(path.join(dir, 'themes', `${t.id}-${v}.json`), path.join(root, themeDir, 'styles', `${t.id}-${v}.json`));
+  }
+}
+const ids = NEW_THEMES.map((t) => t.id);
+edit('packages/mindplot/src/components/model/ThemeType.ts', [
+  ["  'retro',\n] as const;", `  'retro',\n${ids.map((i) => `  '${i}',`).join('\n')}\n] as const;`],
+]);
+edit(`${themeDir}/ThemeFactory.ts`, [
+  ["import RetroTheme from './RetroTheme';", "import RetroTheme from './RetroTheme';\nimport PaletteTheme from './PaletteTheme';"],
+  ["      case 'retro':\n        result = new RetroTheme(variant);\n        break;",
+    `      case 'retro':\n        result = new RetroTheme(variant);\n        break;\n${ids.map((i) => `      case '${i}':`).join('\n')}\n        result = new PaletteTheme(actualId, variant);\n        break;`],
+]);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+edit(`${themeDir}/ThemeStyle.ts`, [
+  ["import retroDark from './styles/retro-dark.json';",
+    "import retroDark from './styles/retro-dark.json';\n" +
+    ids.flatMap((i) => ['default', 'light', 'dark'].map((v) => `import ${i}${cap(v)} from './styles/${i}-${v}.json';`)).join('\n')],
+  ["  'retro-dark.json': retroDark,\n",
+    "  'retro-dark.json': retroDark,\n" +
+    ids.flatMap((i) => ['default', 'light', 'dark'].map((v) => `  '${i}-${v}.json': ${i}${cap(v)},\n`)).join('')],
+]);
+const editorPane = 'packages/editor/src/components/action-widget/pane/theme-editor/index.tsx';
+const entries = NEW_THEMES.map((t) => `      {
+        id: '${t.id}' as ThemeType,
+        name: intl.formatMessage({ id: 'theme.${t.id}.name', defaultMessage: '${t.en}' }),
+        description: intl.formatMessage({
+          id: 'theme.${t.id}.description',
+          defaultMessage: '${t.enDesc}',
+        }),
+      },
+`).join('');
+edit(editorPane, [["    ],\n    [intl],", `${entries}    ],\n    [intl],`]]);
+// The editor build recompiles compiled-lang from lang, so the source lang files get the strings too.
+for (const [lang, key] of [['en', 'en'], ['zh', 'zh'], ['zh-CN', 'zh']]) {
+  const text = (t, field) => (key === 'en' ? t[`en${field}`] : t[`zh${field}`]);
+  const src = path.join(root, 'packages/editor/lang', `${lang}.json`);
+  const srcData = JSON.parse(fs.readFileSync(src, 'utf8'));
+  const compiled = path.join(root, 'packages/editor/src/compiled-lang', `${lang}.json`);
+  const compiledData = JSON.parse(fs.readFileSync(compiled, 'utf8'));
+  for (const t of NEW_THEMES) {
+    for (const [suffix, field] of [['name', ''], ['description', 'Desc']]) {
+      const value = text(t, field);
+      srcData[`theme.${t.id}.${suffix}`] = { defaultMessage: value };
+      compiledData[`theme.${t.id}.${suffix}`] = [{ type: 0, value }];
+    }
+  }
+  fs.writeFileSync(src, JSON.stringify(srcData, null, 2));
+  fs.writeFileSync(compiled, JSON.stringify(compiledData, null, 2));
+}
+console.log(`apply: themes added (${ids.join(', ')})`);
+
+// Template gallery ("範例庫"): 50 sample maps, each usable with any of the ten themes.
+const galleryDir = 'packages/webapp/src/components/maps-page/template-gallery';
+fs.mkdirSync(path.join(root, galleryDir), { recursive: true });
+fs.copyFileSync(path.join(dir, 'template-gallery', 'index.tsx'), path.join(root, galleryDir, 'index.tsx'));
+require('child_process').execFileSync(process.execPath, [
+  path.join(dir, 'templates', 'build-templates.cjs'),
+  path.join(dir, 'templates', 'templates.txt'),
+  path.join(root, galleryDir, 'templates.ts'),
+], { stdio: 'inherit' });
+const mapsPage = 'packages/webapp/src/components/maps-page/index.tsx';
+edit(mapsPage, [
+  ["import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';",
+    "import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';\nimport DashboardCustomizeTwoTone from '@mui/icons-material/DashboardCustomizeTwoTone';\nimport TemplateGallery from './template-gallery';"],
+  ["  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);",
+    "  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);\n  const [galleryOpen, setGalleryOpen] = React.useState(false);"],
+  [`            <Tooltip
+              arrow={true}
+              title={intl.formatMessage({
+                id: 'maps.copilot-tooltip',`,
+    `            <Tooltip arrow={true} title="從 50 張範例與 10 種風格建立新的心智圖">
+              <ToolbarButton
+                color="primary"
+                size="medium"
+                variant="outlined"
+                type="button"
+                disableElevation={true}
+                startIcon={<DashboardCustomizeTwoTone />}
+                onClick={() => setGalleryOpen(true)}
+              >
+                <span className="message">範例庫</span>
+              </ToolbarButton>
+            </Tooltip>
+            <TemplateGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} />
+
+            <Tooltip
+              arrow={true}
+              title={intl.formatMessage({
+                id: 'maps.copilot-tooltip',`],
+]);
+
+// Light mode by default (the OS dark setting no longer switches it; the toggle still does).
+edit('packages/webapp/src/contexts/ThemeContext.tsx', [
+  ["    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {\n      return 'dark';\n    }\n", ''],
+  ["        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;", '        false;'],
+  ["        setMode(e.matches ? 'dark' : 'light');", "        setMode(e.matches ? 'light' : 'light');"],
+]);
+
+// Apple-like rounded glass look on the light theme: translucent blurred panels, larger radii.
+const muiTheme = 'packages/webapp/src/theme/index.ts';
+edit(muiTheme, [
+  ["            borderRadius: '9px',\n            fontSize: '14px',", "            borderRadius: '12px',\n            fontSize: '14px',"],
+  ["            borderRadius: '9px',\n            padding: '6px 20px 6px 20px',", "            borderRadius: '12px',\n            padding: '6px 20px 6px 20px',"],
+  ["            backgroundColor: `${theme.palette.background.paper} !important`,\n            color: `${theme.palette.text.primary} !important`,\n            boxShadow:",
+    "            backgroundColor: isLight ? 'rgba(255,255,255,0.62) !important' : `${theme.palette.background.paper} !important`,\n            backdropFilter: 'blur(24px) saturate(180%)',\n            WebkitBackdropFilter: 'blur(24px) saturate(180%)',\n            color: `${theme.palette.text.primary} !important`,\n            boxShadow:"],
+  ["      MuiToolbar: {\n        styleOverrides: {\n          root: ({ theme }) => ({\n            backgroundColor: theme.palette.background.paper,",
+    "      MuiToolbar: {\n        styleOverrides: {\n          root: ({ theme }) => ({\n            backgroundColor: isLight ? 'transparent' : theme.palette.background.paper,"],
+  ["          body: {\n            transition: 'background-color 0.3s ease-in-out, color 0.3s ease-in-out',\n          },",
+    `          body: {
+            transition: 'background-color 0.3s ease-in-out, color 0.3s ease-in-out',
+            ...(isLight
+              ? {
+                  background:
+                    'radial-gradient(1200px 600px at 0% -10%, #CDEFE5 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #FFF1D6 0%, transparent 55%), radial-gradient(1000px 700px at 50% 110%, #D6EEF0 0%, transparent 60%), #F1F7F4',
+                  backgroundAttachment: 'fixed',
+                }
+              : {}),
+          },
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: isLight
+            ? {
+                backgroundColor: 'rgba(255,255,255,0.72)',
+                backgroundImage: 'none',
+                backdropFilter: 'blur(20px) saturate(180%)',
+                WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+              }
+            : {},
+          rounded: { borderRadius: 18 },`],
+]);
+console.log('apply: template gallery, light default and glass look added');
