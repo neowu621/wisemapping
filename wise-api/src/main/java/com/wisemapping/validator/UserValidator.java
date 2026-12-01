@@ -29,11 +29,17 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public class UserValidator
         implements Validator {
 
     private UserService userService;
     private DisposableEmailService disposableEmailService;
+    private List<String> allowedEmailDomains = new ArrayList<>();
+
     public boolean supports(final Class clazz) {
         return clazz.equals(UserBean.class);
     }
@@ -54,6 +60,10 @@ public class UserValidator
                 
                 if (disposableEmailService != null && disposableEmailService.isDisposableEmail(email)) {
                     errors.rejectValue("email", Messages.DISPOSABLE_EMAIL_NOT_ALLOWED);
+                }
+
+                if (!isAllowedEmailDomain(email)) {
+                    errors.rejectValue("email", Messages.EMAIL_DOMAIN_NOT_ALLOWED);
                 }
             } else {
                 Utils.validateEmailAddress(email, errors);
@@ -86,5 +96,33 @@ public class UserValidator
 
     public void setDisposableEmailService(DisposableEmailService disposableEmailService) {
         this.disposableEmailService = disposableEmailService;
+    }
+
+    /**
+     * Restricts self-registration to the given email domains (e.g. "example.com,example.org").
+     * Null or blank means every domain is allowed.
+     */
+    public void setAllowedEmailDomains(@Nullable String allowedEmailDomains) {
+        this.allowedEmailDomains = new ArrayList<>();
+        if (allowedEmailDomains != null) {
+            for (String domain : allowedEmailDomains.split(",")) {
+                final String trimmed = domain.trim().toLowerCase(Locale.ROOT);
+                if (!trimmed.isEmpty()) {
+                    this.allowedEmailDomains.add(trimmed.startsWith("@") ? trimmed.substring(1) : trimmed);
+                }
+            }
+        }
+    }
+
+    boolean isAllowedEmailDomain(@NotNull String email) {
+        if (allowedEmailDomains.isEmpty()) {
+            return true;
+        }
+        final int at = email.lastIndexOf('@');
+        if (at < 0) {
+            return false;
+        }
+        final String domain = email.substring(at + 1).trim().toLowerCase(Locale.ROOT);
+        return allowedEmailDomains.contains(domain);
     }
 }

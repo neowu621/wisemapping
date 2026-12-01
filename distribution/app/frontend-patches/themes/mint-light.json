@@ -1,0 +1,57 @@
+{
+  "CentralTopic": {
+    "backgroundColor": "#FFFFFF",
+    "fontColor": "#30BB9A"
+  },
+  "MainTopic": {
+    "backgroundColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "borderColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "connectionColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "fontColor": "#FFFFFF"
+  },
+  "SubTopic": {
+    "backgroundColor": "#E6FAF5",
+    "fontColor": "#208E74"
+  },
+  "IsolatedTopic": {
+    "backgroundColor": "#E6FAF5",
+    "fontColor": "#208E74"
+  },
+  "Canvas": {
+    "backgroundColor": "#E5FAF5",
+    "showGrid": false
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "CentralTopic": {
+    "msgKey": "CENTRAL_TOPIC",
+    "borderColor": "#FFFFFF",
+    "backgroundColor": "#FFFFFF",
+    "fontFamily": "Verdana",
+    "fontSize": 10,
+    "fontStyle": "normal",
+    "fontWeight": "bold",
+    "fontColor": "#30BB9A",
+    "connectionStyle": "THICK_CURVED",
+    "connectionColor": "#30BB9A",
+    "shapeType": "rounded rectangle",
+    "outerBackgroundColor": "#58DFBE",
+    "outerBorderColor": "#58DFBE"
+  },
+  "MainTopic": {
+    "msgKey": "MAIN_TOPIC",
+    "borderColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "connectionColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "backgroundColor": [
+      "#30BB9A",
+      "#2AAB8C",
+      "#208E74",
+      "#19A684",
+      "#1CB792",
+      "#1FC9A0",
+      "#21D6AA",
+      "#43DCB7",
+      "#64E2C4",
+      "#90EBD5"
+    ],
+    "fontFamily": "Verdana",
+    "fontSize": 9,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#FFFFFF",
+    "connectionStyle": "THICK_CURVED",
+    "shapeType": "rounded rectangle",
+    "outerBackgroundColor": "#58DFBE",
+    "outerBorderColor": "#58DFBE"
+  },
+  "SubTopic": {
+    "msgKey": "SUB_TOPIC",
+    "borderColor": "#E6FAF5",
+    "backgroundColor": "#E6FAF5",
+    "fontFamily": "Verdana",
+    "fontSize": 8,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#208E74",
+    "connectionStyle": "THICK_CURVED",
+    "connectionColor": "#30BB9A",
+    "shapeType": "none",
+    "outerBackgroundColor": "#58DFBE",
+    "outerBorderColor": "#58DFBE"
+  },
+  "IsolatedTopic": {
+    "msgKey": "ISOLATED_TOPIC",
+    "borderColor": "#C3F3E7",
+    "backgroundColor": "#E6FAF5",
+    "fontFamily": "Verdana",
+    "fontSize": 8,
+    "fontStyle": "normal",
+    "fontWeight": "normal",
+    "fontColor": "#208E74",
+    "connectionStyle": "THICK_CURVED",
+    "connectionColor": "#30BB9A",
+    "shapeType": "line",
+    "outerBackgroundColor": "#58DFBE",
+    "outerBorderColor": "#58DFBE"
+  },
+  "Canvas": {
+    "backgroundColor": "#E5FAF5",
+    "opacity": 1,
+    "showGrid": false
+  }
+}

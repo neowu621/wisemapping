@@ -48,6 +48,43 @@ RUN git clone --depth 1 --branch ${FRONTEND_BRANCH} https://github.com/wisemappi
 WORKDIR /build/wisemapping-frontend/packages/webapp
 RUN sed -i 's|"url": "http://localhost:3000/api/restful/app/config"|"url": "/api/restful/app/config"|' config.prod.json
 
+# Traditional Chinese: convert the "zh" translations from Simplified to Traditional (Taiwan)
+COPY distribution/app/zh-hant.cjs /build/zh-hant.cjs
+RUN npm install --prefix /build/opencc opencc-js@1.0.5 && \
+    NODE_PATH=/build/opencc/node_modules node /build/zh-hant.cjs /build/wisemapping-frontend && \
+    sed -i "s|new Locale('zh', '中文 (简体)')|new Locale('zh', '中文 (繁體)')|" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    sed -i "s#let localeCode = (navigator.languages \&\& navigator.languages\[0\]) || navigator.language;#let localeCode = 'zh'; // default UI language: Traditional Chinese#" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "let localeCode = 'zh';" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "中文 (繁體)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    sed -i "s|new Locale('zh-CN', '中文 (普通话)')|new Locale('zh-CN', '中文 (台灣)')|" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
+    grep -q "中文 (台灣)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts
+
+# Light-green / teal theme and custom logo (node-tree icon)
+COPY distribution/app/theme-green.cjs /build/theme-green.cjs
+COPY distribution/app/branding /build/branding
+COPY distribution/app/rebrand.cjs /build/rebrand.cjs
+RUN node /build/rebrand.cjs /build/wisemapping-frontend Wmind && \
+    node /build/theme-green.cjs /build/wisemapping-frontend && \
+    W=/build/wisemapping-frontend/packages/webapp && B=/build/branding && \
+    cp $B/logo-text-dark.svg  $W/src/components/layout/header/logo-small.svg && \
+    cp $B/logo-text-light.svg $W/src/components/layout/header/logo-small-white-text.svg && \
+    cp $B/logo-text-dark.svg  $W/images/logo-and-text-black.svg && \
+    cp $B/logo-text-light.svg $W/images/logo-and-text-white.svg && \
+    cp $B/logo-icon.svg       $W/images/logo-icon.svg && \
+    cp $B/logo-icon.svg       $W/public/logo.svg && \
+    cp $B/logo.png            $W/public/logo.png && \
+    cp $B/favicon.ico         $W/public/favicon.ico && \
+    cp $B/favicon.png         $W/public/favicon.png && \
+    E=/build/wisemapping-frontend/packages/editor/images && \
+    cp $B/logo-text-dark.svg  $E/logo-text-black.svg && \
+    cp $B/logo-text-light.svg $E/logo-text-orange.svg
+
+# Extra features patched into the upstream frontend (Markdown import)
+COPY distribution/app/frontend-patches /build/frontend-patches
+ARG WMIND_VERSION=dev
+ARG WMIND_COMMIT=local
+RUN WMIND_VERSION=$WMIND_VERSION WMIND_COMMIT=$WMIND_COMMIT node /build/frontend-patches/apply.cjs /build/wisemapping-frontend /build/frontend-patches
+
 # Build the frontend (will use patched config.prod.json)
 WORKDIR /build/wisemapping-frontend
 ENV COREPACK_ENABLE_STRICT=0

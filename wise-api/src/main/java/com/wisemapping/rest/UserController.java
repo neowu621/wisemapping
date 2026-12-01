@@ -82,6 +82,9 @@ public class UserController {
     @Autowired
     private LocalLoginPolicy localLoginPolicy;
 
+    @Value("${app.registration.allowed-email-domains:}")
+    private String allowedEmailDomains;
+
     @Value("${app.registration.email-confirmation-enabled:true}")
     private Boolean emailConfirmationEnabled;
 
@@ -173,6 +176,7 @@ public class UserController {
         final UserValidator validator = new UserValidator();
         validator.setUserService(userService);
         validator.setDisposableEmailService(disposableEmailService);
+        validator.setAllowedEmailDomains(allowedEmailDomains);
         validator.validate(registration, errors);
 
         // If captcha is enabled, generate it ...

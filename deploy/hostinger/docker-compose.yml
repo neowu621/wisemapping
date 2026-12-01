@@ -1,0 +1,84 @@
+# WiseMapping — Hostinger VPS (srv2071144) 部署
+# 映像由 GitHub Actions（.github/workflows/ghcr-deploy.yml）從 neowu621/wisemapping 建置並推到 GHCR，
+# 掛在 Coolify 既有的 Traefik（網路 coolify）後面，由 Traefik 處理 HTTPS（Let's Encrypt）。
+# 機密（DB 密碼、JWT secret）放在 Hostinger Docker 專案的環境變數，不進 git。
+name: wisemapping
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wisemapping
+      POSTGRES_USER: wisemapping
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wisemapping -d wisemapping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ghcr.io/neowu621/wisemapping:latest
+    pull_policy: always
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-Xmx2048m -Xms512m"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/wisemapping
+      SPRING_DATASOURCE_USERNAME: wisemapping
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      SPRING_DATASOURCE_HIKARI_DATA_SOURCE_PROPERTIES_PREPARETHRESHOLD: "0"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.PostgreSQLDialect
+      SPRING_SQL_INIT_PLATFORM: postgresql
+      SPRING_SQL_INIT_MODE: always
+      SPRING_SQL_INIT_SCHEMA_LOCATIONS: classpath:schema-postgresql.sql
+      # 不載入官方的示範帳號（test@ / admin@wisemapping.org，密碼公開）
+      SPRING_SQL_INIT_DATA_LOCATIONS: optional:classpath:no-seed-data.sql
+      SPRING_SQL_INIT_CONTINUE_ON_ERROR: "false"
+      APP_SITE_UI_BASE_URL: https://${APP_HOST}
+      APP_SITE_API_BASE_URL: https://${APP_HOST}
+      APP_JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      APP_OAUTH_TOKEN_SECRET: ${OAUTH_TOKEN_SECRET:?OAUTH_TOKEN_SECRET is required}
+      APP_ADMIN_USER: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      # 只允許這些網域註冊（逗號分隔；空白 = 不限制）
+      APP_REGISTRATION_ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      # 寄信（Hostinger 信箱 service@ai1658.org，SMTPS 465；與 nbpmdp 同一組設定）
+      APP_MAIL_ENABLED: "true"
+      APP_MAIL_SENDER_EMAIL: ${SMTP_FROM:-service@ai1658.org}
+      APP_MAIL_SUPPORT_EMAIL: ${SMTP_USER}
+      SPRING_MAIL_HOST: ${SMTP_HOST:-smtp.hostinger.com}
+      SPRING_MAIL_PORT: ${SMTP_PORT:-465}
+      SPRING_MAIL_USERNAME: ${SMTP_USER}
+      SPRING_MAIL_PASSWORD: ${SMTP_PASS}
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_ENABLE: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal, coolify]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.middlewares.wisemapping-https.redirectscheme.scheme=https
+      - traefik.http.routers.wisemapping-http.entryPoints=http
+      - traefik.http.routers.wisemapping-http.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.wisemapping-http.middlewares=wisemapping-https
+      - traefik.http.routers.wisemapping-https.entryPoints=https
+      - traefik.http.routers.wisemapping-https.rule=Host(`${APP_HOST}`)
+      - traefik.http.routers.wisemapping-https.tls=true
+      - traefik.http.routers.wisemapping-https.tls.certresolver=letsencrypt
+      - traefik.http.services.wisemapping.loadbalancer.server.port=80
+
+networks:
+  internal:
+  coolify:
+    external: true
+
+volumes:
+  dbdata:
