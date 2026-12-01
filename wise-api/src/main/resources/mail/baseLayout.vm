@@ -1,6 +1,6 @@
 <html>
 <body>
-<div style="background-color: #fbeed5; max-width: 650px; font-family: Arial, sans-serif; color: #000; padding: 5px;">
+<div style="background-color: #e3f3ee; max-width: 650px; font-family: Arial, sans-serif; color: #000; padding: 5px;">
     <div style="height: 60px; font-size: 14px; font-weight: bold; padding-bottom: 4px;">
         <table style="display: inline;width: 100%;">
             <body>
@@ -9,8 +9,8 @@
                     style="padding: 0; padding-right: 5px; text-align:center;font-weight: normal;font-family: Arial, sans-serif">
                     <a href="${baseUrl}">
                         <img style="border: 0;margin-top: 10px;"
-                             src="https://app.wisemapping.com/logo.png"
-                             alt="WiseMapping"/>
+                             src="${baseUrl}/logo.png" width="48" height="48"
+                             alt="Wmind"/>
 
                     </a>
                 </td>
@@ -26,7 +26,7 @@
         ${messageBody}
 
         <p style="color: #898989;">
-            <a href="https://www.wisemapping.com/">The WiseMapping Team</a><br/>
+            <a href="${baseUrl}">The Wmind Team</a><br/>
         </p>
     </div>
 </div>

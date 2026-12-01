@@ -60,7 +60,9 @@ RUN npm install --prefix /build/opencc opencc-js@1.0.5 && \
 # Light-green / teal theme and custom logo (node-tree icon)
 COPY distribution/app/theme-green.cjs /build/theme-green.cjs
 COPY distribution/app/branding /build/branding
-RUN node /build/theme-green.cjs /build/wisemapping-frontend && \
+COPY distribution/app/rebrand.cjs /build/rebrand.cjs
+RUN node /build/rebrand.cjs /build/wisemapping-frontend Wmind && \
+    node /build/theme-green.cjs /build/wisemapping-frontend && \
     W=/build/wisemapping-frontend/packages/webapp && B=/build/branding && \
     cp $B/logo-text-dark.svg  $W/src/components/layout/header/logo-small.svg && \
     cp $B/logo-text-light.svg $W/src/components/layout/header/logo-small-white-text.svg && \
