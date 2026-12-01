@@ -180,6 +180,7 @@ const TemplateGallery = ({ open, onClose, inline = false }: { open: boolean; onC
   const client = use(ClientContext);
   const [style, setStyle] = React.useState<string>('');
   const [category, setCategory] = React.useState<string>('');
+  const [openedMap, setOpenedMap] = React.useState<{ id: number; title: string }>();
   const [busy, setBusy] = React.useState<string>();
   const [error, setError] = React.useState<string>();
 
@@ -194,7 +195,12 @@ const TemplateGallery = ({ open, onClose, inline = false }: { open: boolean; onC
       for (let i = 2; titles.has(title); i++) title = `${tpl.title} (${i})`;
       const theme = style || tpl.theme;
       const mapId = await client.importMap({ title, description: tpl.description, content: buildMapXml(tpl, theme) });
-      window.location.href = `/c/maps/${mapId}/edit`;
+      if (inline) {
+        setOpenedMap({ id: mapId, title });
+        setBusy(undefined);
+      } else {
+        window.location.href = `/c/maps/${mapId}/edit`;
+      }
     } catch (e) {
       const info = e as { msg?: string };
       setError(info?.msg || '建立失敗，請稍後再試。');
@@ -276,6 +282,37 @@ const TemplateGallery = ({ open, onClose, inline = false }: { open: boolean; onC
       </div>
     </>
   );
+  if (inline && openedMap) {
+    // The new map opens in the editor inside this pane; the sidebar stays in place.
+    const onFrameLoad = (event: React.SyntheticEvent<HTMLIFrameElement>) => {
+      try {
+        const path = event.currentTarget.contentWindow?.location.pathname || '';
+        // The editor's back button leads to the map list: come back to the gallery instead.
+        if (!path.includes('/edit')) setOpenedMap(undefined);
+      } catch {
+        // Cross-origin pages cannot be read; leave the frame as it is.
+      }
+    };
+    return (
+      <div style={{ padding: '12px 24px 0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ ...GLASS, borderRadius: 18, padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <button type="button" onClick={() => setOpenedMap(undefined)} style={{ cursor: 'pointer', border: 'none', background: 'transparent', color: C.teal, fontWeight: 800, fontSize: 14 }}>
+            ← 回範例庫
+          </button>
+          <span style={{ flex: 1, color: C.ink, fontWeight: 800, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{openedMap.title}</span>
+          <a href={`/c/maps/${openedMap.id}/edit`} style={{ color: C.teal, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
+            全螢幕開啟 ↗
+          </a>
+        </div>
+        <iframe
+          title={openedMap.title}
+          src={`/c/maps/${openedMap.id}/edit`}
+          onLoad={onFrameLoad}
+          style={{ width: '100%', height: 'calc(100vh - 150px)', border: 'none', borderRadius: 18, boxShadow: '0 20px 50px rgba(18,52,59,0.12)', background: '#fff' }}
+        />
+      </div>
+    );
+  }
   if (inline) return <div style={{ paddingBottom: 24 }}>{content}</div>;
   return (
       <Dialog open={open} onClose={onClose} fullScreen slotProps={{ paper: { style: { background: 'radial-gradient(1200px 600px at 10% -10%, #CDEFE5 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #FFF1D6 0%, transparent 55%), radial-gradient(1000px 700px at 50% 110%, #D6EEF0 0%, transparent 60%), #F1F7F4' } } }}>
