@@ -57,6 +57,21 @@ RUN npm install --prefix /build/opencc opencc-js@1.0.5 && \
     grep -q "let localeCode = 'zh';" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts && \
     grep -q "中文 (繁體)" /build/wisemapping-frontend/packages/webapp/src/classes/app-i18n/index.ts
 
+# Light-green / teal theme and custom logo (node-tree icon)
+COPY distribution/app/theme-green.cjs /build/theme-green.cjs
+COPY distribution/app/branding /build/branding
+RUN node /build/theme-green.cjs /build/wisemapping-frontend && \
+    W=/build/wisemapping-frontend/packages/webapp && B=/build/branding && \
+    cp $B/logo-text-dark.svg  $W/src/components/layout/header/logo-small.svg && \
+    cp $B/logo-text-light.svg $W/src/components/layout/header/logo-small-white-text.svg && \
+    cp $B/logo-text-dark.svg  $W/images/logo-and-text-black.svg && \
+    cp $B/logo-text-light.svg $W/images/logo-and-text-white.svg && \
+    cp $B/logo-icon.svg       $W/images/logo-icon.svg && \
+    cp $B/logo-icon.svg       $W/public/logo.svg && \
+    cp $B/logo.png            $W/public/logo.png && \
+    cp $B/favicon.ico         $W/public/favicon.ico && \
+    cp $B/favicon.png         $W/public/favicon.png
+
 # Build the frontend (will use patched config.prod.json)
 WORKDIR /build/wisemapping-frontend
 ENV COREPACK_ENABLE_STRICT=0
