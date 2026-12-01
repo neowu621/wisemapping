@@ -235,7 +235,7 @@ fs.writeFileSync(path.join(root, 'packages/webapp/src/wmind-version.ts'),
   `export const WMIND_VERSION = ${JSON.stringify(`Wmind v${version} · ${commit} · ${built}`)};\n`);
 edit(`${drawerNav}/index.tsx`, [
   ["import StyleListItem from './filter-list-item';", "import StyleListItem from './filter-list-item';\nimport { WMIND_VERSION } from '../../../wmind-version';"],
-  ["      </List>\n    </>", "      </List>\n      {drawerOpen && (\n        <Box sx={{ mt: 'auto', px: 2, py: 1.5, fontSize: '11px', letterSpacing: '0.3px', color: mode === 'dark' ? 'rgba(255,255,255,0.6)' : 'rgba(18,52,59,0.65)' }}>\n          {WMIND_VERSION}\n        </Box>\n      )}\n    </>"],
+  ["      </LogoBox>\n", "      </LogoBox>\n      {drawerOpen && (\n        <Box sx={{ px: 2, mt: '-6px', mb: 1, fontSize: '11px', letterSpacing: '0.3px', whiteSpace: 'nowrap', color: mode === 'dark' ? 'rgba(255,255,255,0.65)' : 'rgba(18,52,59,0.7)' }}>\n          {WMIND_VERSION}\n        </Box>\n      )}\n"],
 ]);
 
 // Relative dates ("3 分鐘前") in Traditional Chinese for both Chinese UI locales.
@@ -298,3 +298,59 @@ edit(tango, [
     "      topic.setImageGalleryIconName(imageGalleryIcon.startsWith('upload:') ? imageGalleryIcon : imageGalleryIcon.toLowerCase());"],
 ]);
 console.log('apply: topic picture upload added');
+
+// Topic links (URL icon) are drawn after the text; the other icons stay before it.
+edit('packages/mindplot/src/components/Topic.ts', [
+  ["  private _iconsGroup!: IconGroup;", "  private _iconsGroup!: IconGroup;\n\n  // The link icon, drawn on the right of the text.\n  private _linkGroup: IconGroup | undefined;"],
+  ["      const iconGroup = this.getIconGroup();\n      if (iconGroup) {\n        iconGroup.moveToFront();\n      }",
+    "      const iconGroup = this.getIconGroup();\n      if (iconGroup) {\n        iconGroup.moveToFront();\n      }\n      if (this._linkGroup) {\n        this._linkGroup.moveToFront();\n      }"],
+  ["  private getIconGroup(): IconGroup | undefined {", `  private hasLinkFeature(): boolean {
+    return this.getModel()
+      .getFeatures()
+      .some((f) => f.getType() === 'link');
+  }
+
+  private getOrBuildLinkGroup(): IconGroup {
+    if (!this._linkGroup) {
+      const textHeight = this.getTextFontHeight();
+      const result = new IconGroup(this.getId(), textHeight * ICON_SCALING_FACTOR, this.getDesigner());
+      this.getModel()
+        .getFeatures()
+        .filter((f) => f.getType() === 'link')
+        .forEach((f) => {
+          result.addIcon(TopicFeatureFactory.createIcon(this, f, this.isReadOnly()), !this.isReadOnly());
+        });
+      result.appendTo(this.get2DElement());
+      this._linkGroup = result;
+    }
+    return this._linkGroup;
+  }
+
+  private getIconGroup(): IconGroup | undefined {`],
+  ["    featuresModel.forEach((f) => {\n      const icon = TopicFeatureFactory.createIcon(this, f, this.isReadOnly());",
+    "    featuresModel.forEach((f) => {\n      if (f.getType() === 'link') return; // drawn after the text\n      const icon = TopicFeatureFactory.createIcon(this, f, this.isReadOnly());"],
+  ["  addFeature(featureModel: FeatureModel): Icon {\n    const iconGroup = this.getOrBuildIconGroup();",
+    "  addFeature(featureModel: FeatureModel): Icon {\n    const iconGroup =\n      featureModel.getType() === 'link' ? this.getOrBuildLinkGroup() : this.getOrBuildIconGroup();"],
+  ["    const iconGroup = this.getIconGroup();\n    if (iconGroup) {\n      iconGroup.removeIconByModel(featureModel);\n    }",
+    "    const iconGroup = featureModel.getType() === 'link' ? this._linkGroup : this.getIconGroup();\n    if (iconGroup) {\n      iconGroup.removeIconByModel(featureModel);\n    }"],
+  ["      const iconGroupWith = iconGroup.getSize().width;\n      let topicWith = iconGroupWith + 2 * textIconSpacing + textWidth + padding * 2;",
+    `      const iconGroupWith = iconGroup.getSize().width;
+      const linkGroup = this._linkGroup || (this.hasLinkFeature() ? this.getOrBuildLinkGroup() : undefined);
+      if (linkGroup) {
+        linkGroup.seIconSize(iconHeight, iconHeight);
+      }
+      const linkGroupWidth = linkGroup ? linkGroup.getSize().width : 0;
+      let topicWith =
+        iconGroupWith + 2 * textIconSpacing + textWidth + padding * 2 + (linkGroupWidth ? linkGroupWidth + textIconSpacing : 0);`],
+  ["      // Update relationship lines\n      this._relationships.forEach((r) => r.redraw());",
+    `      if (linkGroup) {
+        linkGroup.setPosition(
+          padding + iconGroupWith + textIconSpacing + textWidth + textIconSpacing,
+          positioning.iconY,
+        );
+      }
+
+      // Update relationship lines
+      this._relationships.forEach((r) => r.redraw());`],
+]);
+console.log('apply: link icon after the text');
