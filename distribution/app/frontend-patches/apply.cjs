@@ -125,9 +125,10 @@ edit(mapsPage, [
   ["  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);",
     "  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);\n  const [galleryOpen, setGalleryOpen] = React.useState(false);"],
   ["      onLabelDelete={setLabelToDelete}\n    />\n  );",
-    "      onLabelDelete={setLabelToDelete}\n      onTemplatesClick={() => {\n        setGalleryOpen(true);\n        if (mobileDrawerOpen) setMobileDrawerOpen(false);\n      }}\n    />\n  );"],
-  ["            <ActionDispatcher\n              action={activeDialog}",
-    "            <TemplateGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} />\n            <ActionDispatcher\n              action={activeDialog}"],
+    "      onLabelDelete={setLabelToDelete}\n      templatesActive={galleryOpen}\n      onTemplatesClick={() => {\n        setGalleryOpen(true);\n        if (mobileDrawerOpen) setMobileDrawerOpen(false);\n      }}\n    />\n  );"],
+  ["            <MapsList filter={filter} />",
+    "            {galleryOpen ? (\n              <TemplateGallery inline open onClose={() => setGalleryOpen(false)} />\n            ) : (\n              <MapsList filter={filter} />\n            )}"],
+  ["    setFilter(filter);\n", "    setFilter(filter);\n    setGalleryOpen(false);\n"],
 ]);
 
 // Light mode by default (the OS dark setting no longer switches it; the toggle still does).
@@ -175,12 +176,13 @@ const drawerNav = 'packages/webapp/src/components/maps-page/drawer-nav';
 edit(`${drawerNav}/index.tsx`, [
   ["import StyleListItem from './filter-list-item';",
     "import StyleListItem from './filter-list-item';\nimport ListItemIcon from '@mui/material/ListItemIcon';\nimport ListItemText from '@mui/material/ListItemText';\nimport DashboardCustomizeTwoTone from '@mui/icons-material/DashboardCustomizeTwoTone';\nimport { FilterItemRoot, FilterListItemButton } from './styled';"],
-  ["  onLabelDelete: (id: number) => void;\n}", "  onLabelDelete: (id: number) => void;\n  /** Opens the template gallery. */\n  onTemplatesClick?: () => void;\n}"],
-  ["  onLabelDelete,\n}: DrawerNavProps)", "  onLabelDelete,\n  onTemplatesClick,\n}: DrawerNavProps)"],
+  ["  onLabelDelete: (id: number) => void;\n}", "  onLabelDelete: (id: number) => void;\n  /** Opens the template gallery. */\n  onTemplatesClick?: () => void;\n  /** True while the template gallery is shown. */\n  templatesActive?: boolean;\n}"],
+  ["  onLabelDelete,\n}: DrawerNavProps)", "  onLabelDelete,\n  onTemplatesClick,\n  templatesActive = false,\n}: DrawerNavProps)"],
+  ["              active={activeFilter}\n", "              {...(templatesActive ? {} : { active: activeFilter })}\n"],
   ["      <List component=\"nav\">\n", `      <List component="nav">
         {onTemplatesClick && (
           <FilterItemRoot>
-            <FilterListItemButton onClick={onTemplatesClick}>
+            <FilterListItemButton selected={templatesActive} onClick={onTemplatesClick}>
               <ListItemIcon>
                 <DashboardCustomizeTwoTone htmlColor={mode === 'dark' ? '#7fd1bf' : '#12343b'} />
               </ListItemIcon>
@@ -193,5 +195,13 @@ edit(`${drawerNav}/index.tsx`, [
 edit(`${drawerNav}/styled.ts`, [
   ["export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.text.secondary,",
     "export const UserEmail = styled(Typography)(({ theme }) => ({\n  color: theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.75)' : 'rgba(18,52,59,0.78)',"],
+]);
+// Relative dates ("3 分鐘前") in Traditional Chinese for both Chinese UI locales.
+edit('packages/webapp/src/classes/app-i18n/messages.ts', [
+  ["() => import('dayjs/locale/zh'),", "() => import('dayjs/locale/zh-tw'),"],
+  ["() => import('dayjs/locale/zh-cn'),", "() => import('dayjs/locale/zh-tw'),"],
+]);
+edit('packages/webapp/src/classes/app-i18n/dates.ts', [
+  ["dayjs(value).locale(locale)", "dayjs(value).locale(locale === 'zh' || locale === 'zh-CN' ? 'zh-tw' : locale)"],
 ]);
 console.log('apply: template gallery, light default and glass look added');

@@ -176,7 +176,7 @@ const ChipRow = ({ label, items, value, onChange }: { label: string; items: Chip
   </div>
 );
 
-const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void }): React.ReactElement => {
+const TemplateGallery = ({ open, onClose, inline = false }: { open: boolean; onClose: () => void; inline?: boolean }): React.ReactElement => {
   const client = use(ClientContext);
   const [style, setStyle] = React.useState<string>('');
   const [category, setCategory] = React.useState<string>('');
@@ -202,19 +202,21 @@ const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void
     }
   };
 
-  return (
-    <Dialog open={open} onClose={onClose} fullScreen slotProps={{ paper: { style: { background: 'radial-gradient(1200px 600px at 10% -10%, #CDEFE5 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #FFF1D6 0%, transparent 55%), radial-gradient(1000px 700px at 50% 110%, #D6EEF0 0%, transparent 60%), #F1F7F4' } } }}>
-      <div style={{ ...GLASS_DARK, color: '#fff', margin: '16px 24px 0', borderRadius: 24, padding: '18px 28px 16px', position: 'sticky', top: 16, zIndex: 2 }}>
+  const content = (
+    <>
+      <div style={{ ...GLASS_DARK, color: '#fff', margin: '16px 24px 0', borderRadius: 24, padding: '18px 28px 16px', position: inline ? 'relative' : 'sticky', top: 16, zIndex: 2 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 24, fontWeight: 800 }}>範例庫</div>
             <div style={{ fontSize: 13, color: C.mint, marginTop: 2 }}>50 張範例 · 10 種風格 · 點一下即建立新的心智圖</div>
           </div>
+          {!inline && (
           <Tooltip title="關閉">
             <IconButton onClick={onClose} style={{ color: '#fff' }} aria-label="關閉">
               <CloseIcon />
             </IconButton>
           </Tooltip>
+          )}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
           <ChipRow
@@ -272,6 +274,12 @@ const TemplateGallery = ({ open, onClose }: { open: boolean; onClose: () => void
           </section>
         )))}
       </div>
+    </>
+  );
+  if (inline) return <div style={{ paddingBottom: 24 }}>{content}</div>;
+  return (
+      <Dialog open={open} onClose={onClose} fullScreen slotProps={{ paper: { style: { background: 'radial-gradient(1200px 600px at 10% -10%, #CDEFE5 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #FFF1D6 0%, transparent 55%), radial-gradient(1000px 700px at 50% 110%, #D6EEF0 0%, transparent 60%), #F1F7F4' } } }}>
+      {content}
     </Dialog>
   );
 };
