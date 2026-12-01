@@ -121,14 +121,45 @@ require('child_process').execFileSync(process.execPath, [
 const mapsPage = 'packages/webapp/src/components/maps-page/index.tsx';
 edit(mapsPage, [
   ["import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';",
-    "import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';\nimport TemplateGallery from './template-gallery';"],
+    "import SmartToyTwoTone from '@mui/icons-material/SmartToyTwoTone';\nimport TemplateGallery, { EmbeddedEditor } from './template-gallery';"],
   ["  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);",
-    "  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);\n  const [galleryOpen, setGalleryOpen] = React.useState(false);"],
+    "  const [activeDialog, setActiveDialog] = React.useState<ActionType | undefined>(undefined);\n  const [galleryOpen, setGalleryOpen] = React.useState(false);\n  const [embeddedMap, setEmbeddedMap] = React.useState<{ id: number; title: string }>();"],
   ["      onLabelDelete={setLabelToDelete}\n    />\n  );",
-    "      onLabelDelete={setLabelToDelete}\n      templatesActive={galleryOpen}\n      onTemplatesClick={() => {\n        setGalleryOpen(true);\n        if (mobileDrawerOpen) setMobileDrawerOpen(false);\n      }}\n    />\n  );"],
-  ["            <MapsList filter={filter} />",
-    "            {galleryOpen ? (\n              <TemplateGallery inline open onClose={() => setGalleryOpen(false)} />\n            ) : (\n              <MapsList filter={filter} />\n            )}"],
-  ["    setFilter(filter);\n", "    setFilter(filter);\n    setGalleryOpen(false);\n"],
+    "      onLabelDelete={setLabelToDelete}\n      templatesActive={galleryOpen}\n      onTemplatesClick={() => {\n        setGalleryOpen(true);\n        setEmbeddedMap(undefined);\n        if (mobileDrawerOpen) setMobileDrawerOpen(false);\n      }}\n    />\n  );"],
+  ["          <section\n            aria-label={intl.formatMessage({ id: 'common.maps-list', defaultMessage: 'Maps list' })}\n          >\n            <MapsList filter={filter} />",
+    `          <section
+            aria-label={intl.formatMessage({ id: 'common.maps-list', defaultMessage: 'Maps list' })}
+            onClickCapture={(event) => {
+              // Maps open in this pane, next to the sidebar, unless opened in a new tab.
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              const link = (event.target as HTMLElement).closest('a[href]');
+              const match = link?.getAttribute('href')?.match(/^\\/c\\/maps\\/(\\d+)\\/edit$/);
+              if (!link || !match) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setEmbeddedMap({ id: Number(match[1]), title: link.textContent || '' });
+            }}
+          >
+            {embeddedMap ? (
+              <EmbeddedEditor
+                id={embeddedMap.id}
+                title={embeddedMap.title}
+                onBack={() => {
+                  setEmbeddedMap(undefined);
+                  queryClient.invalidateQueries({ queryKey: ['maps'] });
+                }}
+              />
+            ) : galleryOpen ? (
+              <TemplateGallery
+                inline
+                open
+                onClose={() => setGalleryOpen(false)}
+                onOpenMap={(id, title) => setEmbeddedMap({ id, title })}
+              />
+            ) : (
+              <MapsList filter={filter} />
+            )}`],
+  ["    setFilter(filter);\n", "    setFilter(filter);\n    setGalleryOpen(false);\n    setEmbeddedMap(undefined);\n"],
 ]);
 
 // Light mode by default (the OS dark setting no longer switches it; the toggle still does).
